@@ -1,14 +1,16 @@
+"use client";
+
 import Image from "next/image";
 import { Ballet } from "@/app/font/ballet";
 import { Title } from "@/app/component/TItle/Title";
 import { Text } from "@/app/component/Text/Text";
 import { Button } from "../Button/Button";
+import { useReservation } from "@/app/component/reservation/ReservationProvider";
 
 const ballet = Ballet;
 
-const WHATSAPP_URL = "https://wa.me/5541996262562";
-
 export default function Music() {
+    const { openReservation } = useReservation();
     return (
         <div className="pb-20 md:pb-0">
             <section id="musica" className="relative left-1/2 -mt-5 flex w-screen -translate-x-1/2 items-center overflow-hidden bg-[#270600] py-5 md:min-h-[47rem] md:py-0">
@@ -59,14 +61,15 @@ export default function Music() {
                     className="mt-4 w-full max-w-2xl text-[#8a4a1e] md:w-auto"
                 >
                     Ficou com alguma dúvida ou quer reservar uma mesa ou espaço?
-                    <br /> Nos chame no Whats, ficaremos felizes em te atender.
+                    <br /> Preencha nosso formulário e nossa equipe retornará para você.
                 </Text>
 
                 <Button
-                    href={WHATSAPP_URL}
+                    type="button"
+                    onClick={() => openReservation()}
                     variant="outline"
                     colors={{ text: "#7C5020", border: "#7C5020", hoverBg: "#534f20", hoverText: "#cec2b6", hoverBorder: "#504c22" }}
-                    className="mt-8 px-3 py-2 font-serif [font-variant:small-caps] md:mt-6"
+                    className="mt-8 font-serif [font-variant:small-caps] md:mt-6"
                 >
                     Entrar em contato
                 </Button>

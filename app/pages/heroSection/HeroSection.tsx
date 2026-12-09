@@ -7,6 +7,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import { Title } from "@/app/component/TItle/Title";
 import { Text } from "@/app/component/Text/Text";
 import { Button } from "@/app/component/Button/Button";
+import { useReservation } from "@/app/component/reservation/ReservationProvider";
 
 const ballet = Ballet
 
@@ -51,16 +52,12 @@ function Word({ children, index }: { children: ReactNode; index: number }) {
 
 function HeroButton({
     children,
-    href,
+    onClick,
     index,
-    target,
-    rel,
 }: {
     children: ReactNode;
-    href: string;
+    onClick: () => void;
     index: number;
-    target?: "_blank";
-    rel?: string;
 }) {
     const reduce = useReducedMotion();
     return (
@@ -76,7 +73,7 @@ function HeroButton({
                 delay: T.buttons + index * T.buttonsStep,
             }}
         >
-            <Button href={href} target={target} rel={rel} variant="filled">
+            <Button onClick={onClick} variant="filled">
                 {children}
             </Button>
         </motion.div>
@@ -84,6 +81,7 @@ function HeroButton({
 }
 export default function HeroSection() {
     const reduce = useReducedMotion();
+    const { openReservation } = useReservation();
     const { scrollY } = useScroll();
     const noteY = useTransform(scrollY, [0, 800], [0, 120]);
     const bgY = useTransform(scrollY, [0, 800], [0, 200]);
@@ -170,16 +168,8 @@ export default function HeroSection() {
                         </motion.div>
 
                         <div className="mt-6 flex flex-wrap gap-3 md:mt-8">
-                            <HeroButton
-                                href="https://wa.me/5541996262562?text=Olá!%20Gostaria%20de%20mais%20informações."
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                index={0}
-                            >
+                            <HeroButton onClick={() => openReservation()} index={0}>
                                 Fazer reserva
-                            </HeroButton>
-                            <HeroButton href="" index={1}>
-                                Ver cardápio
                             </HeroButton>
                         </div>
                     </div>

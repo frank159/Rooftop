@@ -50,7 +50,7 @@ const PRESETS: Record<Variant, ButtonColors> = {
 };
 
 const BASE =
-    "inline-block border px-4 py-2 text-xs tracking-wide transition-colors duration-300 md:text-sm " +
+    "inline-block border px-3 py-1.5 text-[11px] tracking-wide transition-colors duration-300 md:px-3.5 md:py-2 md:text-xs " +
     "border-[color:var(--btn-border)] bg-[color:var(--btn-bg)] text-[color:var(--btn-text)] " +
     "hover:border-[color:var(--btn-hover-border)] hover:bg-[color:var(--btn-hover-bg)] hover:text-[color:var(--btn-hover-text)]";
 

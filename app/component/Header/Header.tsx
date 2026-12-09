@@ -51,7 +51,12 @@ const itemVariants = {
 export default function Header() {
     const [open, setOpen] = useState(false);
     const [isScrolled, setIsScrolled] = useState(false);
+    const [isMobile, setIsMobile] = useState(false);
+    const [isHeaderHidden, setIsHeaderHidden] = useState(false);
     const headerRef = useRef<HTMLElement>(null);
+    const previousScrollY = useRef(0);
+    const scrollDirection = useRef<"up" | "down" | null>(null);
+    const accumulatedScroll = useRef(0);
     const scrollRaf = useRef<number | null>(null);
 
     const cancelScrollAnimation = () => {
@@ -72,11 +77,55 @@ export default function Header() {
     }, []);
 
     useEffect(() => {
-        const handleScroll = () => setIsScrolled(window.scrollY > 50);
-        handleScroll();
+        const media = window.matchMedia("(max-width: 1199px)");
+
+        const syncViewport = () => {
+            setIsMobile(media.matches);
+            if (!media.matches) setIsHeaderHidden(false);
+            previousScrollY.current = window.scrollY;
+            scrollDirection.current = null;
+            accumulatedScroll.current = 0;
+            setIsScrolled(window.scrollY > 50);
+        };
+
+        const handleScroll = () => {
+            const currentY = window.scrollY;
+            const difference = currentY - previousScrollY.current;
+            setIsScrolled(currentY > 50);
+
+            if (!media.matches) {
+                setIsHeaderHidden(false);
+                scrollDirection.current = null;
+                accumulatedScroll.current = 0;
+            } else if (open || currentY < 100) {
+                setIsHeaderHidden(false);
+                scrollDirection.current = null;
+                accumulatedScroll.current = 0;
+            } else if (difference !== 0) {
+                const direction = difference > 0 ? "down" : "up";
+                if (scrollDirection.current !== direction) {
+                    scrollDirection.current = direction;
+                    accumulatedScroll.current = 0;
+                }
+
+                accumulatedScroll.current += Math.abs(difference);
+                if (accumulatedScroll.current >= 8) {
+                    setIsHeaderHidden(direction === "down");
+                    accumulatedScroll.current = 0;
+                }
+            }
+
+            previousScrollY.current = currentY;
+        };
+
+        syncViewport();
         window.addEventListener("scroll", handleScroll, { passive: true });
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, []);
+        media.addEventListener("change", syncViewport);
+        return () => {
+            window.removeEventListener("scroll", handleScroll);
+            media.removeEventListener("change", syncViewport);
+        };
+    }, [open]);
 
     useEffect(() => {
         if (!open) return;
@@ -206,7 +255,8 @@ export default function Header() {
                 ref={headerRef}
                 layout
                 layoutRoot
-                transition={layoutTransition}
+                transition={{ ...layoutTransition, y: { duration: 0.28, ease: "easeInOut" } }}
+                animate={{ y: isMobile && isHeaderHidden && !open ? "-110%" : "0%" }}
                 className={`fixed left-0 top-0 z-50 box-border flex w-full items-center justify-between pl-[clamp(20px,1.98vw,38px)] pr-5 transition-[backdrop-filter] duration-300 ease-in-out min-[1200px]:pr-[clamp(24px,5.47vw,105px)] ${isScrolled
                     ? "h-[72px]"
                     : "h-[64px] min-[1200px]:h-[88px]"

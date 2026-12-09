@@ -7,7 +7,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Title } from "@/app/component/TItle/Title";
 import { Text } from "@/app/component/Text/Text";
 import { Ballet } from "@/app/font/ballet";
-import { Button } from "../Button/Button";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const bilboSwashCaps = Bilbo_Swash_Caps({ subsets: ["latin"], weight: "400" });
@@ -142,13 +141,6 @@ function AltaGastronomia() {
                         verdadeira experiência sensorial.
                     </Text>
                 </div>
-
-                <Button
-                    variant="outline"
-                    className="relative z-10 mt-6 px-3 py-2 md:text-sm"
-                >
-                    Ver cardápio
-                </Button>
             </motion.div>
         </div>
     );
@@ -205,13 +197,6 @@ function Coquetelaria() {
                         artesanais feitos na nossa própria casa.
                     </Text>
                 </div>
-                <Button
-                    href="#cardapio"
-                    variant="outline"
-                    className="relative z-10 mt-6 px-3 py-2 md:text-sm"
-                >
-                    Ver carta de drinks
-                </Button>
             </motion.div>
         </div>
     );

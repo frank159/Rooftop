@@ -7,6 +7,7 @@ import type { Variants } from "framer-motion";
 import { Title } from "@/app/component/TItle/Title";
 import { Text } from "@/app/component/Text/Text";
 import { Button } from "../Button/Button";
+import { useReservation } from "../../component/reservation/ReservationProvider";
 
 const EASE_SOFT: [number, number, number, number] = [0.4, 0, 0.2, 1];
 
@@ -42,8 +43,8 @@ const spaces: Space[] = [
             "Nosso bar, além de clássico e elegante, conta com uma das vistas mais lindas e românticas da cidade.",
             "É o ponto de encontro perfeito para iniciar a noite ou celebrar momentos especiais.",
         ],
-        buttonLabel: "Ver carta de drinks",
-        buttonHref: "#cardapio",
+        buttonLabel: "Fazer reserva",
+        buttonHref: "#reserva",
         image: "/imgs/vitrini/bar.png",
         alt: "Balcão do bar com banquetas e garrafas iluminadas",
     },
@@ -55,7 +56,7 @@ const spaces: Space[] = [
             "Um lounge ao ar livre projetado para você apreciar o horizonte do melhor ângulo. Desfrute da nossa coquetelaria autoral em um ambiente charmoso, cercado por vegetação e uma vista panorâmica de tirar o fôlego.",
         ],
         buttonLabel: "Fazer reserva",
-        buttonHref: "https://wa.me/5541996262562?text=Olá!%20Gostaria%20de%20mais%20informações.",
+        buttonHref: "#reserva",
         image: "/imgs/vitrini/TERRAÇO_OPEN_AIR.png",
         alt: "Terraço ao ar livre com sofás e vista da cidade",
     },
@@ -68,7 +69,7 @@ const spaces: Space[] = [
             "Almoço de terça a sábado com som de teclado ao vivo todos os dias.",
         ],
         buttonLabel: "Fazer reserva",
-        buttonHref: "https://wa.me/5541996262562?text=Olá!%20Gostaria%20de%20mais%20informações.",
+        buttonHref: "#reserva",
         image: "/imgs/vitrini/SALÃO_PANORÂMICO.png",
         alt: "Mesa posta no salão com janelas panorâmicas",
     },
@@ -92,7 +93,15 @@ const spaces: Space[] = [
  * hidden/show do container (entrada da esquerda p/ direita, escalonada);
  * no medidor não há pai animado, então ficam estáticos.
  */
-function SpaceContent({ space }: { space: Space }) {
+function SpaceContent({
+    space,
+    onReserve,
+}: {
+    space: Space;
+    onReserve: (space: string) => void;
+}) {
+    const isReservation = space.buttonLabel === "Fazer reserva";
+
     return (
         <div className="flex flex-col items-start">
             <motion.div variants={textItem}>
@@ -115,8 +124,11 @@ function SpaceContent({ space }: { space: Space }) {
                 <Button
                     href={space.buttonHref}
                     variant="outline"
-                    target={space.buttonLabel === "Fazer reserva" ? "_blank" : undefined}
-                    rel={space.buttonLabel === "Fazer reserva" ? "noopener noreferrer" : undefined}
+                    onClick={(event) => {
+                        if (!isReservation) return;
+                        event.preventDefault();
+                        onReserve(space.title);
+                    }}
                 >
                     {space.buttonLabel}
                 </Button>
@@ -127,14 +139,15 @@ function SpaceContent({ space }: { space: Space }) {
 
 export default function Vitrine() {
     const [activeId, setActiveId] = useState(spaces[0].id);
+    const { openReservation } = useReservation();
     const reduce = useReducedMotion();
     const active = spaces.find((s) => s.id === activeId) ?? spaces[0];
 
     return (
         <MotionConfig reducedMotion="user">
-            <section className="flex h-svh w-full snap-center flex-col bg-[#979258] py-4 md:block md:h-auto md:py-10">
-                <div className="flex min-h-0 flex-1 flex-col gap-4 md:grid md:grid-cols-[1.9fr_1fr] md:gap-0">
-                    <div className="relative ml-[calc(50%-50vw)] min-h-[22svh] w-screen flex-1 overflow-hidden md:ml-0 md:aspect-[2.14/1] md:min-h-0 md:w-full md:flex-none md:self-stretch">
+            <section className="flex min-h-svh w-full snap-center flex-col bg-[#979258] py-4 md:block md:min-h-0 md:py-10">
+                <div className="flex flex-1 flex-col gap-4 md:grid md:grid-cols-[1.9fr_1fr] md:gap-0">
+                    <div className="relative ml-[calc(50%-50vw)] h-[35svh] min-h-[170px] max-h-[340px] w-screen shrink-0 overflow-hidden md:ml-0 md:aspect-[2.14/1] md:h-auto md:min-h-0 md:max-h-none md:w-full md:flex-none md:self-stretch">
                         <AnimatePresence mode="popLayout">
                             {/* A nova imagem entra por cima da antiga; a antiga só sai
                                 depois que a nova terminou de aparecer (sem "piscar" o fundo). */}
@@ -180,7 +193,7 @@ export default function Vitrine() {
                                         key={space.id}
                                         className="invisible col-start-1 row-start-1"
                                     >
-                                        <SpaceContent space={space} />
+                                        <SpaceContent space={space} onReserve={openReservation} />
                                     </div>
                                 ))}
                             </div>
@@ -197,7 +210,7 @@ export default function Vitrine() {
                                         animate="show"
                                         exit="exit"
                                     >
-                                        <SpaceContent space={active} />
+                                        <SpaceContent space={active} onReserve={openReservation} />
                                     </motion.div>
                                 </AnimatePresence>
                             </div>
@@ -213,7 +226,7 @@ export default function Vitrine() {
                                         role="tab"
                                         aria-selected={isActive}
                                         onClick={() => setActiveId(space.id)}
-                                        className={`cursor-pointer border-b border-white/25 py-0 text-end font-bebas-neue text-[40px] uppercase tracking-wide transition-colors duration-500 md:py-1 md:text-left md:text-[48px] md:leading-[1.2] ${isActive
+                                        className={`cursor-pointer border-b border-white/25 py-0 text-end font-bebas-neue text-[clamp(30px,10.7vw,40px)] uppercase tracking-wide transition-colors duration-500 md:py-1 md:text-left md:text-[48px] md:leading-[1.2] ${isActive
                                             ? "text-[#e3dd8c]"
                                             : "text-[#bdb87a] hover:text-[#d6d085]"
                                             }`}
