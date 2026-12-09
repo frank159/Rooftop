@@ -96,8 +96,11 @@ function ReservationModal({
 
     useEffect(() => {
         const previousOverflow = document.body.style.overflow;
+        const historyMarker = `reservation-${Date.now()}-${Math.random()}`;
+        let closedByBackButton = false;
 
         document.body.style.overflow = "hidden";
+        window.history.pushState({ reservationModal: historyMarker }, "");
 
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === "Escape" && !isSendingRef.current) {
@@ -105,11 +108,31 @@ function ReservationModal({
             }
         };
 
+        const onPopState = () => {
+            if (isSendingRef.current) {
+                window.history.pushState({ reservationModal: historyMarker }, "");
+                return;
+            }
+
+            closedByBackButton = true;
+            onClose();
+        };
+
         window.addEventListener("keydown", onKeyDown);
+        window.addEventListener("popstate", onPopState);
 
         return () => {
             document.body.style.overflow = previousOverflow;
             window.removeEventListener("keydown", onKeyDown);
+            window.removeEventListener("popstate", onPopState);
+
+            if (
+                !closedByBackButton &&
+                (window.history.state as { reservationModal?: string } | null)?.reservationModal ===
+                    historyMarker
+            ) {
+                window.history.back();
+            }
         };
     }, [onClose]);
 
