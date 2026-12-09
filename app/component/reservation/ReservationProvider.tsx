@@ -49,7 +49,6 @@ const SPACE_OPTIONS = [
     "Eventos Zênite",
     "Ainda não sei",
 ];
-
 const ReservationContext = createContext<ReservationContextValue | null>(null);
 
 export function useReservation() {
@@ -96,11 +95,8 @@ function ReservationModal({
 
     useEffect(() => {
         const previousOverflow = document.body.style.overflow;
-        const historyMarker = `reservation-${Date.now()}-${Math.random()}`;
-        let closedByBackButton = false;
 
         document.body.style.overflow = "hidden";
-        window.history.pushState({ reservationModal: historyMarker }, "");
 
         const onKeyDown = (event: KeyboardEvent) => {
             if (event.key === "Escape" && !isSendingRef.current) {
@@ -108,31 +104,11 @@ function ReservationModal({
             }
         };
 
-        const onPopState = () => {
-            if (isSendingRef.current) {
-                window.history.pushState({ reservationModal: historyMarker }, "");
-                return;
-            }
-
-            closedByBackButton = true;
-            onClose();
-        };
-
         window.addEventListener("keydown", onKeyDown);
-        window.addEventListener("popstate", onPopState);
 
         return () => {
             document.body.style.overflow = previousOverflow;
             window.removeEventListener("keydown", onKeyDown);
-            window.removeEventListener("popstate", onPopState);
-
-            if (
-                !closedByBackButton &&
-                (window.history.state as { reservationModal?: string } | null)?.reservationModal ===
-                    historyMarker
-            ) {
-                window.history.back();
-            }
         };
     }, [onClose]);
 
@@ -148,28 +124,40 @@ function ReservationModal({
 
         if (status === "sending") return;
 
-        isSendingRef.current = true;
-        setStatus("sending");
-        setErrorMessage("");
-
         try {
+            isSendingRef.current = true;
+            setStatus("sending");
+            setErrorMessage("");
+
+            // Envia a solicitação para o backend.
             const response = await fetch("/api/reservas", {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...fields, website }),
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    ...fields,
+                    website,
+                }),
             });
 
-            const result = (await response.json()) as { message?: string };
+            const result = (await response.json()) as {
+                message?: string;
+            };
 
             if (!response.ok) {
-                throw new Error(result.message || "Não foi possível enviar sua solicitação.");
+                throw new Error(
+                    result.message || "Não foi possível enviar sua solicitação.",
+                );
             }
 
             isSendingRef.current = false;
             setStatus("success");
+
         } catch (error) {
             isSendingRef.current = false;
             setStatus("error");
+
             setErrorMessage(
                 error instanceof Error
                     ? error.message
@@ -177,7 +165,6 @@ function ReservationModal({
             );
         }
     };
-
     return (
         <motion.div
             className="fixed inset-0 z-[300] flex items-center justify-center bg-[#160400]/80 p-3 backdrop-blur-sm sm:p-6"
@@ -207,9 +194,19 @@ function ReservationModal({
                     onClick={onClose}
                     disabled={status === "sending"}
                     aria-label="Fechar formulário de reserva"
-                    className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center border border-[#2D0B04]/30 text-2xl leading-none text-[#2D0B04] transition hover:bg-[#2D0B04] hover:text-[#e3dd8c] disabled:cursor-not-allowed disabled:opacity-40"
+                    className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center border border-[#2D0B04]/30 text-[#2D0B04] transition hover:bg-[#2D0B04] hover:text-[#e3dd8c] disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                    ×
+                    <svg
+                        aria-hidden="true"
+                        viewBox="0 0 24 24"
+                        className="h-5 w-5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                    >
+                        <path d="M5 5L19 19M19 5L5 19" />
+                    </svg>
                 </button>
 
                 <div className="pr-10">
@@ -430,8 +427,33 @@ export default function ReservationProvider({ children }: { children: ReactNode 
     const [open, setOpen] = useState(false);
     const [initialSpace, setInitialSpace] = useState("");
     const [modalInstance, setModalInstance] = useState(0);
+    const hasHistoryEntryRef = useRef(false);
+
+    useEffect(() => {
+        const handlePopState = () => {
+            if (!hasHistoryEntryRef.current) return;
+
+            hasHistoryEntryRef.current = false;
+            setOpen(false);
+        };
+
+        window.addEventListener("popstate", handlePopState);
+
+        return () => {
+            window.removeEventListener("popstate", handlePopState);
+        };
+    }, []);
 
     const openReservation = useCallback((space = "") => {
+        if (!hasHistoryEntryRef.current) {
+            window.history.pushState(
+                { reservationModal: true },
+                "",
+            );
+
+            hasHistoryEntryRef.current = true;
+        }
+
         setInitialSpace(space);
         setModalInstance((current) => current + 1);
         setOpen(true);
@@ -439,6 +461,11 @@ export default function ReservationProvider({ children }: { children: ReactNode 
 
     const closeReservation = useCallback(() => {
         setOpen(false);
+
+        if (hasHistoryEntryRef.current) {
+            hasHistoryEntryRef.current = false;
+            window.history.back();
+        }
     }, []);
 
     const contextValue = useMemo(
