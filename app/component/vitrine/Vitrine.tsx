@@ -6,7 +6,6 @@ import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-
 import type { Variants } from "framer-motion";
 import { Title } from "@/app/component/TItle/Title";
 import { Text } from "@/app/component/Text/Text";
-import { Button } from "../Button/Button";
 import { useReservation } from "../../component/reservation/ReservationProvider";
 
 const EASE_SOFT: [number, number, number, number] = [0.4, 0, 0.2, 1];
@@ -95,12 +94,10 @@ const spaces: Space[] = [
  */
 function SpaceContent({
     space,
-    onReserve,
 }: {
     space: Space;
     onReserve: (space: string) => void;
 }) {
-    const isReservation = space.buttonLabel === "Fazer reserva";
 
     return (
         <div className="flex flex-col items-start">
@@ -119,20 +116,6 @@ function SpaceContent({
                     </motion.div>
                 ))}
             </div>
-
-            <motion.div variants={textItem} className="mt-4 md:mt-6">
-                <Button
-                    href={space.buttonHref}
-                    variant="outline"
-                    onClick={(event) => {
-                        if (!isReservation) return;
-                        event.preventDefault();
-                        onReserve(space.title);
-                    }}
-                >
-                    {space.buttonLabel}
-                </Button>
-            </motion.div>
         </div>
     );
 }
@@ -147,7 +130,7 @@ export default function Vitrine() {
         <MotionConfig reducedMotion="user">
             <section className="flex min-h-svh w-full snap-center flex-col bg-[#979258] py-4 md:block md:min-h-0 md:py-10">
                 <div className="flex flex-1 flex-col gap-4 md:grid md:grid-cols-[1.9fr_1fr] md:gap-0">
-                    <div className="relative ml-[calc(50%-50vw)] h-[35svh] min-h-[170px] max-h-[340px] w-screen shrink-0 overflow-hidden md:ml-0 md:aspect-[2.14/1] md:h-auto md:min-h-0 md:max-h-none md:w-full md:flex-none md:self-stretch">
+                    <div className="relative ml-[calc(50%-50vw)] h-[28svh] min-h-[140px] max-h-[280px] w-screen shrink-0 overflow-hidden md:ml-0 md:aspect-[2.14/1] md:h-auto md:min-h-0 md:max-h-none md:w-full md:flex-none md:self-stretch">
                         <AnimatePresence mode="popLayout">
                             {/* A nova imagem entra por cima da antiga; a antiga só sai
                                 depois que a nova terminou de aparecer (sem "piscar" o fundo). */}
@@ -181,7 +164,7 @@ export default function Vitrine() {
                         </AnimatePresence>
                     </div>
 
-                    <div className="flex shrink-0 flex-col justify-between gap-4 border-t border-[#8a4a1e] px-0 pt-3 md:relative md:ml-5 md:gap-5 md:border-t-0 md:px-4 md:py-4 md:pt-0 md:before:absolute md:before:-bottom-4 md:before:-top-4 md:before:left-0 md:before:w-[1px] md:before:bg-[#8a4a1e] md:before:content-['']">
+                    <div className="flex shrink-0 flex-col justify-between gap-4 px-0 pt-3 md:relative md:ml-5 md:gap-5 md:border-t-0 md:px-4 md:py-4 md:pt-0 md:before:absolute md:before:-bottom-4 md:before:-top-4 md:before:left-0 md:before:w-[1px] md:before:bg-[#8a4a1e] md:before:content-['']">
                         {/* Altura reservada = a do MAIOR texto naquela largura de tela.
                             Os 4 textos ficam empilhados e invisíveis só para "medir";
                             o texto animado fica por cima (absolute). Assim a animação

@@ -244,7 +244,7 @@ export default function Header() {
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.3, ease: "easeInOut" }}
                         onClick={closeMenu}
-                        className="fixed inset-0 z-40 bg-[#2d0c05]/75 backdrop-blur-xl min-[1200px]:hidden"
+                        className="fixed inset-0 z-200 bg-[#2d0c05]/75 backdrop-blur-xl min-[1200px]:hidden"
                     />
                 )}
             </AnimatePresence>
@@ -257,7 +257,7 @@ export default function Header() {
                 layoutRoot
                 transition={{ ...layoutTransition, y: { duration: 0.28, ease: "easeInOut" } }}
                 animate={{ y: isMobile && isHeaderHidden && !open ? "-110%" : "0%" }}
-                className={`fixed left-0 top-0 z-50 box-border flex w-full items-center justify-between pl-[clamp(20px,1.98vw,38px)] pr-5 transition-[backdrop-filter] duration-300 ease-in-out min-[1200px]:pr-[clamp(24px,5.47vw,105px)] ${isScrolled
+                className={`fixed left-0 top-0 z-200 box-border flex w-full items-center justify-between pl-[clamp(20px,1.98vw,38px)] pr-5 transition-[backdrop-filter] duration-300 ease-in-out min-[1200px]:pr-[clamp(24px,5.47vw,105px)] ${isScrolled
                     ? "h-[72px]"
                     : "h-[64px] min-[1200px]:h-[88px]"
                     } ${isScrolled && !open

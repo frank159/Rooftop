@@ -204,7 +204,7 @@ function Coquetelaria() {
 
 export default function Destaques() {
     return (
-        <section className="mx-auto flex w-full mt-50 md:mt-30 max-w-[1720px] flex-col justify-center py-16 md:py-24">
+        <section className="mx-auto flex w-full max-w-[1720px] flex-col justify-center py-16 md:py-24">
             <AltaGastronomia />
             <Coquetelaria />
         </section>

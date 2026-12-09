@@ -13,7 +13,7 @@ export default function Music() {
     const { openReservation } = useReservation();
     return (
         <div className="pb-20 md:pb-0">
-            <section id="musica" className="relative left-1/2 -mt-5 flex w-screen -translate-x-1/2 items-center overflow-hidden bg-[#270600] py-5 md:min-h-[47rem] md:py-0">
+            <section id="musica" className="relative left-1/2 -mt-5 flex w-screen -translate-x-1/2 items-center overflow-hidden bg-[#270600] py-15 md:min-h-[47rem] md:py-0">
                 <Image
                     src="/imgs/musica.png"
                     alt="Mãos tocando um teclado de piano"
@@ -51,7 +51,7 @@ export default function Music() {
                 </div>
             </section>
 
-            <section id="contato" className="flex w-full flex-col items-end bg-[#979258] px-0 py-5 text-right md:items-center md:py-36 md:text-center">
+            <section id="contato" className="flex w-full flex-col items-end bg-[#979258] px-0 py-10 text-right md:items-center md:py-36 md:text-center">
                 <Title as="h1" className="max-w-5xl tracking-wider text-[#2D0B04]">
                     Vem turistar na melhor vista da cidade!
                 </Title>
